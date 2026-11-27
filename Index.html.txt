@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Deadline IQ" />
+  <title>Deadline IQ — Student Academic Planner</title>
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --card-2: #f9f9fb;
+      --sep: rgba(60, 60, 67, 0.14);
+      --text: #000000;
+      --sub: #6c6c70;
+      --blue: #007aff;
+      --blue-soft: rgba(0, 122, 255, 0.12);
+      --red: #ff3b30;
+      --red-soft: rgba(255, 59, 48, 0.12);
+      --amber: #ff9500;
+      --amber-soft: rgba(255, 149, 0, 0.14);
+      --green: #34c759;
+      --green-soft: rgba(52, 199, 89, 0.14);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-top: calc(56px + var(--safe-top));
+      padding-bottom: calc(74px + var(--safe-bot));
+      min-height: 100vh;
+    }
+
+    .ios-nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding-top: var(--safe-top);
+      height: calc(56px + var(--safe-top));
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 0.5px solid var(--sep);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: 16px;
+      padding-right: 16px;
+      z-index: 30;
+    }
+    .ios-nav-left { display: flex; align-items: center; gap: 10px; }
+    .ios-app-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, #007aff, #172554);
+      color: #fff; font-weight: 800; font-size: 13px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ios-nav-title { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+    .ios-nav-sub { font-size: 11px; color: var(--sub); display: block; margin-top: -2px; }
+
+    .ios-add-btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ios-add-btn:active { opacity: 0.75; }
+
+    .wrap { max-width: 780px; margin: 0 auto; padding: 12px 14px; }
+    .hidden { display: none !important; }
+
+    .strip-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(118, 118, 128, 0.14);
+      padding: 2px;
+      border-radius: 9px;
+      margin-bottom: 10px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+
+    .alert-box {
+      background: var(--amber-soft);
+      color: #7c2d12;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .metric-tile {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 13px 14px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .metric-lbl { font-size: 11px; font-weight: 600; color: var(--sub); text-transform: uppercase; }
+    .metric-val { font-size: 24px; font-weight: 700; margin-top: 2px; }
+    .metric-hint { font-size: 11.5px; color: var(--sub); }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 2px 8px;
+    }
+    .sec-title { font-size: 15px; font-weight: 700; }
+    .sec-link { font-size: 12.5px; color: var(--blue); font-weight: 600; background: none; border: none; cursor: pointer; }
+
+    .task-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .task-card.done { opacity: 0.6; }
+    .task-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .task-title { font-size: 15px; font-weight: 600; }
+    .task-card.done .task-title { text-decoration: line-through; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0; }
+    .chip {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    }
+    .chip-high { background: var(--red-soft); color: var(--red); }
+    .chip-medium { background: var(--amber-soft); color: #b45309; }
+    .chip-low { background: var(--green-soft); color: #15803d; }
+    .chip-course { background: var(--blue-soft); color: var(--blue); }
+    .chip-type { background: #efeff4; color: #3a3a3c; }
+
+    .task-sub { font-size: 12px; color: var(--sub); display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 6px; }
+    .task-why { font-size: 11.5px; color: #3a3a3c; background: var(--card-2); padding: 6px 9px; border-radius: 8px; margin-bottom: 8px; }
+
+    .task-btns { display: flex; gap: 7px; }
+    .mini-btn {
+      flex: 1;
+      border: 1px solid var(--sep);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-btn.primary { background: var(--blue-soft); color: var(--blue); border-color: transparent; }
+    .mini-btn.del { background: var(--red-soft); color: var(--red); border-color: transparent; }
+
+    .filter-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .filter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--sep);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 14px;
+      background: var(--card-2);
+      color: var(--text);
+    }
+
+    .wl-item { margin-bottom: 11px; }
+    .wl-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .wl-track { height: 8px; background: #e5e5ea; border-radius: 999px; overflow: hidden; }
+    .wl-fill { height: 100%; background: var(--blue); border-radius: 999px; }
+
+    .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: var(--sub); padding: 4px 0; }
+    .cal-cell {
+      min-height: 54px; background: var(--card-2); border-radius: 8px; padding: 4px; font-size: 11px;
+    }
+    .cal-cell.blank { background: transparent; }
+    .cal-cell.today { outline: 2px solid var(--blue); background: #fff; }
+    .cal-dot {
+      display: block; font-size: 9.5px; font-weight: 700; padding: 1px 4px;
+      border-radius: 4px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .ios-tabbar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      padding-bottom: var(--safe-bot);
+      height: calc(56px + var(--safe-bot));
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 0.5px solid var(--sep);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+    .tab-item {
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      font-size: 10.5px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .tab-item.active { color: var(--blue); }
+    .tab-ico { font-size: 16px; line-height: 1; }
+
+    .sheet-bg {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.42);
+      display: none; align-items: flex-end; justify-content: center; z-index: 50;
+    }
+    .sheet-bg.open { display: flex; }
+    .sheet {
+      background: var(--card);
+      width: 100%;
+      max-width: 560px;
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      padding: 16px 16px calc(20px + var(--safe-bot));
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .sheet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .sheet-title { font-size: 16px; font-weight: 700; }
+    .form-row { margin-bottom: 10px; }
+    .form-row label { display: block; font-size: 12px; font-weight: 600; color: var(--sub); margin-bottom: 4px; }
+    .form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .toast {
+      position: fixed; top: calc(64px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,0.82); color: #fff; padding: 7px 14px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 70;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (min-width: 640px) {
+      .metrics { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header class="ios-nav">
+  <div class="ios-nav-left">
+    <div class="ios-app-icon">IQ</div>
+    <div>
+      <span class="ios-nav-title">Deadline IQ</span>
+      <span class="ios-nav-sub">Student Academic Planner</span>
+    </div>
+  </div>
+  <button class="ios-add-btn" onclick="openSheet()">+ Add</button>
+</header>
+
+<div class="toast" id="toast"></div>
+
+<main class="wrap">
+  <div class="strip-card">
+    <div class="seg-control">
+      <button class="seg-btn active" id="segStudent" onclick="setMode('student')">Student View</button>
+      <button class="seg-btn" id="segFaculty" onclick="setMode('faculty')">Faculty View</button>
+    </div>
+    <div class="alert-box" id="alertBox">
+      <span id="alertMsg">Checking schedule...</span>
+      <button class="sec-link" onclick="goTab('alerts', document.querySelector('[data-t=alerts]'))">Alerts</button>
+    </div>
+  </div>
+
+  <section id="sec-home">
+    <div class="metrics" id="metricsRow"></div>
+
+    <div class="sec-head">
+      <span class="sec-title">Top Priority Deadlines</span>
+      <button class="sec-link" onclick="goTab('tasks', document.querySelector('[data-t=tasks]'))">See All</button>
+    </div>
+    <div id="homeTopTasks"></div>
+
+    <div class="sec-head">
+      <span class="sec-title">Course Workload (Hours)</span>
+      <span style="font-size:12px; color:var(--sub);" id="loadStatus"></span>
+    </div>
+    <div class="strip-card" id="workloadBox"></div>
+  </section>
+
+  <section id="sec-tasks" class="hidden">
+    <div class="filter-card">
+      <input type="text" id="qBox" placeholder="Search deadline or subject..." oninput="render()" />
+      <div class="filter-grid">
+        <select id="fPrio" onchange="render()">
+          <option value="ALL">Priority: All</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+        <select id="fType" onchange="render()">
+          <option value="ALL">Type: All</option>
+          <option value="Examination">Exam</option>
+          <option value="Project">Project</option>
+          <option value="Presentation">Presentation</option>
+          <option value="Submission">Lab File</option>
+          <option value="Assignment">Assignment</option>
+          <option value="College Activity">Activity</option>
+        </select>
+        <select id="fDone" onchange="render()">
+          <option value="OPEN">Pending</option>
+          <option value="ALL">All Tasks</option>
+          <option value="DONE">Completed</option>
+        </select>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:2px;">
+        <button class="sec-link" onclick="resetSamples()">Reset Sample Tasks</button>
+        <button class="ios-add-btn" onclick="openSheet()">+ New Deadline</button>
+      </div>
+    </div>
+    <div id="allTasksBox"></div>
+  </section>
+
+  <section id="sec-calendar" class="hidden">
+    <div class="strip-card">
+      <div class="cal-head">
+        <strong id="calMonthLabel" style="font-size:15px;">Month</strong>
+        <div style="display:flex; gap:6px;">
+          <button class="mini-btn" style="flex:none; padding:5px 10px;" onclick="moveMonth(-1)">Prev</button>
+          <button class="mini-btn" style="flex:none; padding:5px 10px;" onclick="moveMonth(1)">Next</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+  </section>
+
+  <section id="sec-alerts" class="hidden">
+    <div class="sec-head"><span class="sec-title">Reminder Settings</span></div>
+    <div class="strip-card">
+      <div class="form-row">
+        <label>Advance Alert Window</label>
+        <select id="setDays" onchange="saveCfg()">
+          <option value="1">1 Day Before Due Date</option>
+          <option value="2">2 Days Before Due Date</option>
+          <option value="3">3 Days Before Due Date</option>
+          <option value="5">5 Days Before Due Date</option>
+        </select>
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:8px;">
+        <input type="checkbox" id="setOverdue" onchange="saveCfg()" style="width:auto;" />
+        Alert for overdue deliverables
+      </label>
+      <label style="display:flex; align-items:center; gap:8px; font-size:13px;">
+        <input type="checkbox" id="setCrunch" onchange="saveCfg()" style="width:auto;" />
+        Flag heavy workload weeks
+      </label>
+    </div>
+
+    <div class="sec-head"><span class="sec-title">Active Reminders</span></div>
+    <div id="alertsFeed"></div>
+
+    <div class="sec-head"><span class="sec-title">Priority Score Breakdown</span></div>
+    <div id="scoreFeed"></div>
+  </section>
+</main>
+
+<nav class="ios-tabbar">
+  <button class="tab-item active" data-t="home" onclick="goTab('home', this)">
+    <span class="tab-ico">🏠</span><span>Home</span>
+  </button>
+  <button class="tab-item" data-t="tasks" onclick="goTab('tasks', this)">
+    <span class="tab-ico">📋</span><span>Deadlines</span>
+  </button>
+  <button class="tab-item" data-t="calendar" onclick="goTab('calendar', this)">
+    <span class="tab-ico">📅</span><span>Calendar</span>
+  </button>
+  <button class="tab-item" data-t="alerts" onclick="goTab('alerts', this)">
+    <span class="tab-ico">🔔</span><span>Alerts</span>
+  </button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg">
+  <div class="sheet">
+    <div class="sheet-top">
+      <span class="sheet-title" id="sheetTitle">Add Deadline</span>
+      <button class="sec-link" onclick="closeSheet()">Close</button>
+    </div>
+    <form id="taskForm" onsubmit="submitTask(event)">
+      <input type="hidden" id="editKey" />
+      <div class="form-row">
+        <label>Title *</label>
+        <input type="text" id="tTitle" required placeholder="e.g., DBMS Lab File Submission" />
+      </div>
+      <div class="form-2">
+        <div class="form-row">
+          <label>Subject / Course *</label>
+          <input type="text" id="tCourse" required placeholder="e.g., CS-403 DBMS" />
+        </div>
+        <div class="form-row">
+          <label>Category *</label>
+          <select id="tType">
+            <option value="Assignment">Assignment</option>
+            <option value="Examination">Examination</option>
+            <option value="Project">Project</option>
+            <option value="Presentation">Presentation</option>
+            <option value="Submission">Lab File</option>
+            <option value="College Activity">Activity</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-2">
+        <div class="form-row">
+          <label>Due Date *</label>
+          <input type="date" id="tDue" required />
+        </div>
+        <div class="form-row">
+          <label>Effort (Hours) *</label>
+          <input type="number" id="tHours" min="1" max="80" value="4" required />
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Notes</label>
+        <textarea id="tNotes" rows="2" placeholder="Optional syllabus or submission note"></textarea>
+      </div>
+      <button type="submit" class="ios-add-btn" style="width:100%; padding:11px; font-size:14px;">Save Deadline</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const STORE_K = 'diq_ios_tasks_v1';
+  const CFG_K = 'diq_ios_cfg_v1';
+  let mode = 'student';
+  let calCur = new Date();
+
+  function shiftDay(n) {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    return d.toISOString().split('T')[0];
+  }
+
+  const SAMPLES = [
+    { id: 's1', title: 'Software Engg File & Viva', course: 'CS-401 SE', type: 'Submission', dueDate: shiftDay(2), hours: 6, notes: 'DFDs, SRS & test cases.', completed: false, by: 'Faculty' },
+    { id: 's2', title: 'Mid-Term Exam: Operating Systems', course: 'CS-402 OS', type: 'Examination', dueDate: shiftDay(3), hours: 10, notes: 'Scheduling & deadlocks.', completed: false, by: 'Faculty' },
+    { id: 's3', title: 'Project Prototype Demo', course: 'CS-405 Lab', type: 'Presentation', dueDate: shiftDay(5), hours: 7, notes: 'Live screen demo & slides.', completed: false, by: 'Student' },
+    { id: 's4', title: 'DBMS Normalization Sheet', course: 'CS-403 DBMS', type: 'Assignment', dueDate: shiftDay(8), hours: 4, notes: '1NF to BCNF practice.', completed: false, by: 'Faculty' },
+    { id: 's5', title: 'Networks IP Subnetting Task', course: 'CS-404 CN', type: 'Assignment', dueDate: shiftDay(-1), hours: 3, notes: 'VLSM calculation set.', completed: false, by: 'Student' },
+    { id: 's6', title: 'Tech Fest Team Entry', course: 'College Event', type: 'College Activity', dueDate: shiftDay(11), hours: 2, notes: 'Submit participant names.', completed: true, by: 'Student' }
+  ];
+
+  let items = JSON.parse(localStorage.getItem(STORE_K)) || SAMPLES;
+  let cfg = JSON.parse(localStorage.getItem(CFG_K)) || { days: 3, overdue: true, crunch: true };
+
+  function showToast(txt) {
+    const el = document.getElementById('toast');
+    el.textContent = txt;
+    el.classList.add('show');
+    clearTimeout(window._t);
+    window._t = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  function saveState() {
+    localStorage.setItem(STORE_K, JSON.stringify(items));
+    localStorage.setItem(CFG_K, JSON.stringify(cfg));
+  }
+
+  function scoreTask(t, all) {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const due = new Date(t.dueDate + 'T00:00:00');
+    const days = Math.round((due - today) / 86400000);
+
+    let u = 10;
+    if (days < 0) u = 40;
+    else if (days <= 2) u = 36;
+    else if (days <= 5) u = 28;
+    else if (days <= 9) u = 18;
+
+    const wMap = { Examination: 25, Project: 22, Presentation: 20, Submission: 18, Assignment: 15, 'College Activity': 10 };
+    const w = wMap[t.type] || 15;
+    const e = Math.min(20, Math.round((Number(t.hours) / 10) * 20));
+    const near = all.filter(o => !o.completed && o.id !== t.id && Math.abs((new Date(o.dueDate + 'T00:00:00') - due) / 86400000) <= 3).length;
+    const c = Math.min(15, near * 5);
+
+    const total = u + w + e + c;
+    const prio = total >= 68 ? 'High' : total >= 45 ? 'Medium' : 'Low';
+    const why = [
+      days < 0 ? `${Math.abs(days)}d overdue` : days === 0 ? 'Due today' : `${days}d left`,
+      `${t.type}`,
+      `${t.hours}h effort`,
+      near ? `${near} nearby` : 'No overlap'
+    ].join(' • ');
+
+    return { total, prio, days, u, w, e, c, why };
+  }
+
+  function setMode(m) {
+    mode = m;
+    document.getElementById('segStudent').classList.toggle('active', m === 'student');
+    document.getElementById('segFaculty').classList.toggle('active', m === 'faculty');
+    showToast(m === 'faculty' ? 'Faculty View' : 'Student View');
+    render();
+  }
+
+  function goTab(name, btn) {
+    document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+    document.getElementById('sec-' + name).classList.remove('hidden');
+    document.querySelectorAll('.tab-item').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    render();
+  }
+
+  function toggleDone(id) {
+    items = items.map(x => x.id === id ? { ...x, completed: !x.completed } : x);
+    saveState();
+    showToast('Status updated');
+    render();
+  }
+
+  function delItem(id) {
+    if (!confirm('Delete this deadline?')) return;
+    items = items.filter(x => x.id !== id);
+    saveState();
+    showToast('Deleted');
+    render();
+  }
+
+  function openSheet(id = null) {
+    document.getElementById('taskForm').reset();
+    if (id) {
+      const f = items.find(x => x.id === id);
+      document.getElementById('sheetTitle').textContent = 'Edit Deadline';
+      document.getElementById('editKey').value = f.id;
+      document.getElementById('tTitle').value = f.title;
+      document.getElementById('tCourse').value = f.course;
+      document.getElementById('tType').value = f.type;
+      document.getElementById('tDue').value = f.dueDate;
+      document.getElementById('tHours').value = f.hours;
+      document.getElementById('tNotes').value = f.notes || '';
+    } else {
+      document.getElementById('sheetTitle').textContent = mode === 'faculty' ? 'Add Course Deadline' : 'Add Student Deadline';
+      document.getElementById('editKey').value = '';
+      document.getElementById('tDue').value = shiftDay(4);
+    }
+    document.getElementById('sheetBg').classList.add('open');
+  }
+
+  function closeSheet() {
+    document.getElementById('sheetBg').classList.remove('open');
+  }
+
+  function submitTask(e) {
+    e.preventDefault();
+    const id = document.getElementById('editKey').value;
+    const obj = {
+      title: document.getElementById('tTitle').value.trim(),
+      course: document.getElementById('tCourse').value.trim(),
+      type: document.getElementById('tType').value,
+      dueDate: document.getElementById('tDue').value,
+      hours: Number(document.getElementById('tHours').value),
+      notes: document.getElementById('tNotes').value.trim()
+    };
+    if (id) {
+      items = items.map(x => x.id === id ? { ...x, ...obj } : x);
+      showToast('Updated');
+    } else {
+      items.push({ id: 'i_' + Date.now(), ...obj, completed: false, by: mode === 'faculty' ? 'Faculty' : 'Student' });
+      showToast('Added');
+    }
+    saveState();
+    closeSheet();
+    render();
+  }
+
+  function resetSamples() {
+    items = JSON.parse(JSON.stringify(SAMPLES));
+    saveState();
+    showToast('Samples restored');
+    render();
+  }
+
+  function saveCfg() {
+    cfg.days = Number(document.getElementById('setDays').value);
+    cfg.overdue = document.getElementById('setOverdue').checked;
+    cfg.crunch = document.getElementById('setCrunch').checked;
+    saveState();
+    showToast('Settings saved');
+    render();
+  }
+
+  function cardHTML(t, sc) {
+    const pCls = sc.prio === 'High' ? 'chip-high' : sc.prio === 'Medium' ? 'chip-medium' : 'chip-low';
+    const dueStr = sc.days < 0 ? `Overdue (${t.dueDate})` : sc.days === 0 ? `Due Today (${t.dueDate})` : `Due ${t.dueDate} (${sc.days}d)`;
+
+    return `
+      <div class="task-card ${t.completed ? 'done' : ''}">
+        <div class="task-top">
+          <span class="task-title">${t.title}</span>
+          <span class="chip ${pCls}">${sc.prio} ${sc.total}</span>
+        </div>
+        <div class="chips">
+          <span class="chip chip-course">${t.course}</span>
+          <span class="chip chip-type">${t.type}</span>
+          <span class="chip chip-type">${t.hours}h</span>
+        </div>
+        <div class="task-sub">
+          <span>${dueStr}</span>
+          <span>By ${t.by}</span>
+        </div>
+        ${t.notes ? `<div style="font-size:12px; color:#3a3a3c; margin-bottom:6px;">${t.notes}</div>` : ''}
+        <div class="task-why">${sc.why}</div>
+        <div class="task-btns">
+          <button class="mini-btn primary" onclick="toggleDone('${t.id}')">${t.completed ? 'Reopen' : 'Complete'}</button>
+          <button class="mini-btn" onclick="openSheet('${t.id}')">Edit</button>
+          <button class="mini-btn del" onclick="delItem('${t.id}')">Delete</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function render() {
+    const ev = items.map(x => ({ ...x, sc: scoreTask(x, items) }));
+    const open = ev.filter(x => !x.completed).sort((a, b) => b.sc.total - a.sc.total);
+    const done = ev.filter(x => x.completed);
+    const over = open.filter(x => x.sc.days < 0);
+    const high = open.filter(x => x.sc.prio === 'High');
+    const hrs = open.reduce((a, b) => a + Number(b.hours), 0);
+    const soon = open.filter(x => x.sc.days >= 0 && x.sc.days <= cfg.days);
+
+    const box = document.getElementById('alertBox');
+    if (over.length && cfg.overdue) {
+      box.style.display = 'flex';
+      document.getElementById('alertMsg').innerHTML = `<strong>${over.length} Overdue</strong> • ${soon.length} due in ${cfg.days}d`;
+    } else if (soon.length) {
+      box.style.display = 'flex';
+      document.getElementById('alertMsg').innerHTML = `<strong>${soon.length} Upcoming</strong> within ${cfg.days} day(s)`;
+    } else {
+      box.style.display = 'none';
+    }
+
+    document.getElementById('metricsRow').innerHTML = `
+      <div class="metric-tile"><div class="metric-lbl">Pending</div><div class="metric-val">${open.length}</div><div class="metric-hint">${done.length} done</div></div>
+      <div class="metric-tile"><div class="metric-lbl">High Priority</div><div class="metric-val" style="color:var(--red);">${high.length}</div><div class="metric-hint">Top focus</div></div>
+      <div class="metric-tile"><div class="metric-lbl">Overdue</div><div class="metric-val" style="color:${over.length ? 'var(--red)' : 'var(--text)'};">${over.length}</div><div class="metric-hint">Past due</div></div>
+      <div class="metric-tile"><div class="metric-lbl">Workload</div><div class="metric-val">${hrs}h</div><div class="metric-hint">Est. hours</div></div>
+    `;
+
+    document.getElementById('homeTopTasks').innerHTML = open.length
+      ? open.slice(0, 3).map(x => cardHTML(x, x.sc)).join('')
+      : '<div class="strip-card" style="font-size:13px; color:var(--sub);">All tasks completed.</div>';
+
+    const bySubj = {};
+    open.forEach(x => { bySubj[x.course] = (bySubj[x.course] || 0) + Number(x.hours); });
+    const topH = Math.max(1, ...Object.values(bySubj));
+    document.getElementById('workloadBox').innerHTML = Object.keys(bySubj).length
+      ? Object.entries(bySubj).map(([k, v]) => `
+          <div class="wl-item">
+            <div class="wl-top"><span>${k}</span><span>${v}h</span></div>
+            <div class="wl-track"><div class="wl-fill" style="width:${Math.round((v / topH) * 100)}%"></div></div>
+          </div>
+        `).join('')
+      : '<span style="font-size:13px; color:var(--sub);">No pending hours.</span>';
+
+    document.getElementById('loadStatus').textContent = (cfg.crunch && hrs >= 18) ? 'Heavy Load' : 'Balanced';
+
+    const q = document.getElementById('qBox').value.trim().toLowerCase();
+    const fp = document.getElementById('fPrio').value;
+    const ft = document.getElementById('fType').value;
+    const fd = document.getElementById('fDone').value;
+
+    const list = ev.filter(x => {
+      if (fd === 'OPEN' && x.completed) return false;
+      if (fd === 'DONE' && !x.completed) return false;
+      if (fp !== 'ALL' && x.sc.prio !== fp) return false;
+      if (ft !== 'ALL' && x.type !== ft) return false;
+      if (q && !x.title.toLowerCase().includes(q) && !x.course.toLowerCase().includes(q)) return false;
+      return true;
+    }).sort((a, b) => (a.completed - b.completed) || (b.sc.total - a.sc.total));
+
+    document.getElementById('allTasksBox').innerHTML = list.length
+      ? list.map(x => cardHTML(x, x.sc)).join('')
+      : '<div class="strip-card" style="font-size:13px; color:var(--sub);">No matching tasks.</div>';
+
+    document.getElementById('setDays').value = String(cfg.days);
+    document.getElementById('setOverdue').checked = cfg.overdue;
+    document.getElementById('setCrunch').checked = cfg.crunch;
+
+    const alerts = [];
+    over.forEach(x => alerts.push({ tag: 'Overdue', cls: 'chip-high', msg: `${x.title} (${x.course}) was due ${x.dueDate}` }));
+    soon.forEach(x => alerts.push({ tag: 'Soon', cls: 'chip-medium', msg: `${x.title} due in ${x.sc.days}d` }));
+    document.getElementById('alertsFeed').innerHTML = alerts.length
+      ? alerts.map(a => `<div class="task-card" style="padding:10px 12px;"><span class="chip ${a.cls}">${a.tag}</span> <span style="font-size:13px;">${a.msg}</span></div>`).join('')
+      : '<div class="strip-card" style="font-size:13px; color:var(--sub);">No active alerts.</div>';
+
+    document.getElementById('scoreFeed').innerHTML = open.map(x => `
+      <div class="task-card" style="padding:10px 12px;">
+        <div style="font-weight:600; font-size:13.5px; margin-bottom:4px;">${x.title} — ${x.sc.total}/100 (${x.sc.prio})</div>
+        <div style="font-size:11.5px; color:var(--sub);">Urgency ${x.sc.u}/40 • Type ${x.sc.w}/25 • Effort ${x.sc.e}/20 • Overlap ${x.sc.c}/15</div>
+      </div>
+    `).join('');
+
+    drawCal(ev);
+  }
+
+  function moveMonth(d) {
+    calCur.setMonth(calCur.getMonth() + d);
+    render();
+  }
+
+  function drawCal(ev) {
+    const y = calCur.getFullYear(), m = calCur.getMonth();
+    const mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    document.getElementById('calMonthLabel').textContent = `${mNames[m]} ${y}`;
+
+    const start = new Date(y, m, 1).getDay();
+    const days = new Date(y, m + 1, 0).getDate();
+    const today = new Date().toISOString().split('T')[0];
+
+    let h = ['S','M','T','W','T','F','S'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+    for (let i = 0; i < start; i++) h += `<div class="cal-cell blank"></div>`;
+    for (let d = 1; d <= days; d++) {
+      const k = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const hits = ev.filter(x => x.dueDate === k);
+      const dots = hits.map(x => {
+        const c = x.sc.prio === 'High' ? 'chip-high' : x.sc.prio === 'Medium' ? 'chip-medium' : 'chip-low';
+        return `<span class="cal-dot ${c}">${x.title}</span>`;
+      }).join('');
+      h += `<div class="cal-cell ${k === today ? 'today' : ''}"><div style="font-weight:700; color:var(--sub);">${d}</div>${dots}</div>`;
+    }
+    document.getElementById('calGrid').innerHTML = h;
+  }
+
+  render();
+</script>
+</body>
+</html>
